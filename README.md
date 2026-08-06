@@ -406,3 +406,458 @@ node_modules/
 * **Assistant Message** → Contains the AI-generated response.
 
 ---
+# Day 3 — Building the First AI Chatbot
+
+## 🎯 Day 3 Goal
+
+Understand how a Node.js application communicates with an AI model through an API and build the first AI request.
+
+## 📚 Topics Covered
+
+### 1. What is an Environment Variable?
+
+An environment variable is a value stored outside the application's source code. It is commonly used for configuration and sensitive information such as API keys.
+
+Example:
+
+```env
+GROQ_API_KEY=your_api_key_here
+```
+
+The application can access the value without hardcoding the secret directly in the source code.
+
+---
+
+### 2. What is a `.env` File?
+
+A `.env` file is commonly used to store environment variables locally.
+
+Example:
+
+```env
+GROQ_API_KEY=your_api_key_here
+```
+
+The `.env` file helps keep sensitive configuration separate from application code.
+
+---
+
+### 3. What is `dotenv`?
+
+`dotenv` is a Node.js package that loads variables from a `.env` file into `process.env`.
+
+Example:
+
+```javascript
+require("dotenv").config();
+```
+
+After loading the `.env` file, the application can access the API key using:
+
+```javascript
+process.env.GROQ_API_KEY
+```
+
+---
+
+### 4. What is `process.env`?
+
+`process.env` is a Node.js object that provides access to environment variables.
+
+For example:
+
+```javascript
+process.env.GROQ_API_KEY
+```
+
+retrieves the value stored in the `GROQ_API_KEY` environment variable.
+
+---
+
+### 5. Why Should API Keys Never Be Hardcoded?
+
+API keys are sensitive credentials.
+
+Avoid:
+
+```javascript
+const apiKey = "my-secret-api-key";
+```
+
+Instead:
+
+```javascript
+const apiKey = process.env.GROQ_API_KEY;
+```
+
+This prevents the secret from being directly stored in the source code.
+
+---
+
+### 6. Why Should API Keys Not Be Committed to GitHub?
+
+If an API key is committed to a public or shared GitHub repository, someone could potentially use the key.
+
+This could result in:
+
+* Unauthorized API usage
+* Unexpected usage charges
+* Security problems
+* Compromised applications
+
+Therefore, `.env` should be added to `.gitignore`.
+
+Our `.gitignore` contains:
+
+```text
+node_modules/
+.env
+```
+
+The `.env` file stays on the local machine and is not pushed to GitHub.
+
+---
+
+## 🔑 API Key Flow
+
+```text
+.env
+  ↓
+dotenv
+  ↓
+process.env
+  ↓
+Node.js Application
+  ↓
+AI API
+```
+
+The API key is loaded securely at runtime.
+
+---
+
+## 7. What is an AI API?
+
+An AI API allows an application to communicate with an AI model through a defined interface.
+
+The application sends a request containing information such as a prompt, and the AI service returns a generated response.
+
+Example:
+
+```text
+Node.js Application
+        ↓
+      API Request
+        ↓
+      AI Service
+        ↓
+      AI Model
+        ↓
+     API Response
+        ↓
+   Node.js Application
+```
+
+---
+
+## 8. First AI Request
+
+For Day 3, a Node.js application was created to send a prompt to an AI model.
+
+The prompt used was:
+
+```text
+Explain React in simple words.
+```
+
+The application sends this prompt to the AI service and receives the generated response.
+
+---
+
+## 9. Using an AI SDK
+
+Instead of manually creating HTTP requests, an SDK can be used to communicate with an AI service.
+
+The SDK provides functions and methods that make it easier to:
+
+* Authenticate
+* Send prompts
+* Select models
+* Receive responses
+* Handle errors
+
+---
+
+## 10. Async and Await
+
+AI API requests take time because the application needs to communicate with a remote server.
+
+JavaScript uses `async` and `await` to handle these operations.
+
+Example:
+
+```javascript
+async function main() {
+  const response = await someApiCall();
+}
+```
+
+`async` allows a function to perform asynchronous operations.
+
+`await` tells JavaScript to wait for the API response before continuing.
+
+---
+
+## 11. Error Handling
+
+API calls can fail for many reasons:
+
+* Invalid API key
+* Network problems
+* Invalid model
+* Rate limits
+* Quota limits
+* Server errors
+
+We can handle these errors using `try...catch`.
+
+Example:
+
+```javascript
+try {
+  // API request
+} catch (error) {
+  console.error("Error:", error.message);
+}
+```
+
+---
+
+## 12. API Quota and Rate Limits
+
+While testing Gemini, the API returned a `429 RESOURCE_EXHAUSTED` error because the available free-tier quota was zero for the selected model.
+
+This helped demonstrate an important real-world concept:
+
+```text
+API Request
+     ↓
+Authentication
+     ↓
+Quota Check
+     ↓
+Model Processing
+     ↓
+Response
+```
+
+An API can reject a request even when the code and API key are correct if the account or project has reached its quota.
+
+---
+
+## 13. Switching AI Providers
+
+To continue learning without being blocked by Gemini's quota, the project was configured to use Groq's API.
+
+The architecture remains the same:
+
+```text
+Node.js
+   ↓
+Groq API
+   ↓
+Llama Model
+   ↓
+AI Response
+   ↓
+Node.js
+```
+
+The important concept is that the application architecture remains similar even when the AI provider changes.
+
+---
+
+## 14. Backend vs Frontend AI Calls
+
+For production applications, the AI API call should generally happen in the backend.
+
+### ❌ Avoid
+
+```text
+React Frontend
+      ↓
+AI API
+```
+
+The API key could potentially be exposed to the browser.
+
+### ✅ Recommended
+
+```text
+React Frontend
+      ↓
+Node.js Backend
+      ↓
+AI API
+      ↓
+LLM
+      ↓
+Node.js Backend
+      ↓
+React Frontend
+```
+
+The backend keeps the API key private.
+
+---
+
+## 🔄 Complete AI Application Flow
+
+```text
+User
+ ↓
+React UI
+ ↓
+Node.js Backend
+ ↓
+AI API
+ ↓
+LLM
+ ↓
+AI-generated Response
+ ↓
+Node.js Backend
+ ↓
+React UI
+ ↓
+User
+```
+
+### Step-by-Step
+
+**1. User**
+
+The user enters a question or instruction.
+
+**2. React UI**
+
+The frontend captures the user's input and sends it to the backend.
+
+**3. Node.js Backend**
+
+The backend receives the request and securely accesses the API key.
+
+**4. AI API**
+
+The backend sends the prompt to the AI provider.
+
+**5. LLM**
+
+The language model processes the prompt and generates a response.
+
+**6. Backend**
+
+The backend receives the generated response.
+
+**7. React UI**
+
+The frontend displays the response to the user.
+
+---
+
+# 💻 Day 3 Hands-on Project
+
+Created the following project:
+
+```text
+ai-chatbot/
+├── .env
+├── .gitignore
+├── index.js
+├── node_modules/
+├── package-lock.json
+└── package.json
+```
+
+Installed the required packages:
+
+```bash
+npm install dotenv
+npm install groq-sdk
+```
+
+The `.env` file contains the API key locally.
+
+The `.gitignore` file prevents `.env` and `node_modules` from being committed.
+
+---
+
+# 🧠 Key Learnings
+
+By the end of Day 3, I understand:
+
+* What environment variables are
+* What `.env` files are
+* What `dotenv` does
+* How `process.env` works
+* Why API keys must be protected
+* Why API keys should not be committed to GitHub
+* How an AI SDK communicates with an AI API
+* How to send a prompt to an LLM
+* How to receive an AI response
+* How `async/await` works with API calls
+* How `try...catch` handles API errors
+* What API quotas and rate limits are
+* Why AI calls should happen in the backend
+* The basic architecture of an AI chatbot
+
+---
+
+# 📝 Day 3 Assignment
+
+### Completed
+
+* [x] Created `ai-chatbot` project
+* [x] Initialized Node.js project
+* [x] Installed AI SDK
+* [x] Installed `dotenv`
+* [x] Created `.env`
+* [x] Created `.gitignore`
+* [x] Protected API key
+* [x] Created `index.js`
+* [x] Sent the first AI request
+* [x] Received an AI response
+* [x] Learned API error handling
+* [x] Learned API quota concepts
+* [x] Understood frontend vs backend AI calls
+* [x] Understood the complete AI request/response flow
+
+## ✅ Day 3 Status
+
+**Day 3 — Completed 🎉**
+
+---
+
+# 📁 Week 1 Repository Structure
+
+```text
+genai-learning/
+│
+├── week1/
+│   ├── package.json
+│   └── README.md
+│
+├── openai-demo/
+│   ├── index.js
+│   ├── package.json
+│   ├── package-lock.json
+│   └── .gitignore
+│
+└── ai-chatbot/
+    ├── index.js
+    ├── package.json
+    ├── package-lock.json
+    └── .gitignore
+```
+
+> Note: `.env` is intentionally not shown because it contains the API key and should never be pushed to GitHub.
