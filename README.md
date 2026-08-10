@@ -861,3 +861,37 @@ genai-learning/
 ```
 
 > Note: `.env` is intentionally not shown because it contains the API key and should never be pushed to GitHub.
+
+
+## Day 4 — React AI Chat UI
+
+### Topics Covered
+
+* Learned React ↔ Backend communication using `fetch()`.
+* Learned POST requests, JSON, `async/await`, and Promises.
+* Used React `useState` for managing chat messages and loading state.
+* Built a reusable chat UI with `ChatWindow`, `ChatInput`, and `Message` components.
+* Created `POST /api/chat` for frontend-backend communication.
+* Added loading and error handling.
+* Used **Grok** as the AI/backend service for the chatbot.
+* Implemented Enter-to-send and disabled the Send button while processing.
+
+### Request Flow
+
+```text
+User
+ ↓
+React Chat UI
+ ↓
+Node.js Backend
+ ↓
+Grok AI
+ ↓
+AI Response
+ ↓
+React UI
+```
+
+### Day 4 Status
+
+✅ React AI Chat UI completed.
